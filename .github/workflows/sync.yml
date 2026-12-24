@@ -1,0 +1,48 @@
+name: Sync Windows installer
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/sync.yml'
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: guoji-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPSTREAM: clash-verge-rev/clash-verge-rev
+      TARGET: ${{ github.repository }}
+    steps:
+      - name: Download and publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$UPSTREAM/releases/latest" > upstream.json
+          tag=$(jq -er '.tag_name' upstream.json)
+          asset=$(jq -er '[.assets[] | select(.name | endswith("_x64-setup.exe"))] | if length == 1 then .[0].name else error("Expected one x64 installer") end' upstream.json)
+          if gh release view "$tag" --repo "$TARGET" --json assets > existing.json 2>/dev/null && jq -e '.assets | any(.name == "guoji.7z")' existing.json >/dev/null; then
+            echo "Already published: $tag"
+            exit 0
+          fi
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full
+          mkdir payload
+          gh release download "$tag" --repo "$UPSTREAM" --pattern "$asset" --dir payload
+          digest=$(jq -r --arg n "$asset" '.assets[] | select(.name == $n) | .digest // empty' upstream.json)
+          if [[ "$digest" == sha256:* ]]; then
+            printf '%s  %s\n' "${digest#sha256:}" "payload/$asset" | sha256sum -c -
+          fi
+          (cd payload && 7z a -t7z -mhe=on -p1 ../guoji.7z "$asset")
+          7z t -p1 guoji.7z
+          notes="Unmodified upstream Windows x64 installer: https://github.com/$UPSTREAM/releases/tag/$tag. Archive password: 1. Upstream license and notices apply."
+          if gh release view "$tag" --repo "$TARGET" >/dev/null 2>&1; then
+            gh release upload "$tag" guoji.7z --repo "$TARGET" --clobber
+          else
+            gh release create "$tag" guoji.7z --repo "$TARGET" --title "$tag" --notes "$notes" --latest
+          fi
