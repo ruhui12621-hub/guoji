@@ -3,3 +3,7 @@
 [**点击下载最新版 guoji.7z**](https://github.com/ruhui12621-hub/guoji/releases/latest/download/guoji.7z)
 
 解压密码：`1`
+
+
+vps服务器
+[https://bytevirt.com/clientarea.php?action=services](https://bytevirt.com/clientarea.php?action=services)
