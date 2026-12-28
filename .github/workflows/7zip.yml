@@ -1,0 +1,42 @@
+name: Update 7-Zip download link
+
+on:
+  schedule:
+    - cron: '47 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/7zip.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const repos = github.rest.repos
+            const { data: release } = await repos.getLatestRelease({
+              owner: 'ip7z', repo: '7zip'
+            })
+            const installers = release.assets.filter(asset =>
+              asset.state === 'uploaded' && /^7z\d+-x64\.exe$/.test(asset.name)
+            )
+            if (installers.length !== 1) throw new Error('Expected one 7-Zip Windows x64 installer')
+
+            const file = { ...context.repo, path: 'README.md' }
+            const { data } = await repos.getContent(file)
+            const readme = Buffer.from(data.content, 'base64').toString('utf8')
+            const link = /^\[7zip-windows-x64\]: \S+$/gm
+            if (readme.match(link)?.length !== 1) throw new Error('Expected one 7zip-windows-x64 link')
+            const updated = readme.replace(link, () => '[7zip-windows-x64]: ' + installers[0].browser_download_url)
+            if (updated === readme) return core.info('7-Zip link is up to date')
+
+            await repos.createOrUpdateFileContents({
+              ...file, sha: data.sha,
+              message: 'Update 7-Zip download to ' + release.tag_name,
+              content: Buffer.from(updated).toString('base64')
+            })
