@@ -4,9 +4,9 @@
 
 解压密码：`1`
 
-[**下载 FlClash 官方最新版安装包（Windows x64）**][flclash-x64]
+[**下载 FlClash 官方最新版安卓安装包（ARM64 APK）**][flclash-android-arm64]
 
-[flclash-x64]: https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-windows-amd64-setup.exe
+[flclash-android-arm64]: https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-android-arm64.apk
 
 vps服务器
 

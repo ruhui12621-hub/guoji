@@ -23,16 +23,16 @@ jobs:
               owner: 'concord-net', repo: 'FlClash'
             })
             const installers = release.assets.filter(asset =>
-              asset.state === 'uploaded' && asset.name.endsWith('-windows-amd64-setup.exe')
+              asset.state === 'uploaded' && asset.name.endsWith('-android-arm64.apk')
             )
-            if (installers.length !== 1) throw new Error('Expected one FlClash Windows x64 installer')
+            if (installers.length !== 1) throw new Error('Expected one FlClash Android ARM64 installer')
 
             const file = { ...context.repo, path: 'README.md' }
             const { data } = await repos.getContent(file)
             const readme = Buffer.from(data.content, 'base64').toString('utf8')
-            const link = /^\[flclash-x64\]: \S+$/gm
-            if (readme.match(link)?.length !== 1) throw new Error('Expected one flclash-x64 link')
-            const updated = readme.replace(link, () => '[flclash-x64]: ' + installers[0].browser_download_url)
+            const link = /^\[flclash-android-arm64\]: \S+$/gm
+            if (readme.match(link)?.length !== 1) throw new Error('Expected one flclash-android-arm64 link')
+            const updated = readme.replace(link, () => '[flclash-android-arm64]: ' + installers[0].browser_download_url)
             if (updated === readme) return core.info('FlClash link is up to date')
 
             await repos.createOrUpdateFileContents({
