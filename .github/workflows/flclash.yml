@@ -1,0 +1,42 @@
+name: Update FlClash download link
+
+on:
+  schedule:
+    - cron: '37 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/flclash.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const repos = github.rest.repos
+            const { data: release } = await repos.getLatestRelease({
+              owner: 'concord-net', repo: 'FlClash'
+            })
+            const installers = release.assets.filter(asset =>
+              asset.state === 'uploaded' && asset.name.endsWith('-windows-amd64-setup.exe')
+            )
+            if (installers.length !== 1) throw new Error('Expected one FlClash Windows x64 installer')
+
+            const file = { ...context.repo, path: 'README.md' }
+            const { data } = await repos.getContent(file)
+            const readme = Buffer.from(data.content, 'base64').toString('utf8')
+            const link = /^\[flclash-x64\]: \S+$/gm
+            if (readme.match(link)?.length !== 1) throw new Error('Expected one flclash-x64 link')
+            const updated = readme.replace(link, () => '[flclash-x64]: ' + installers[0].browser_download_url)
+            if (updated === readme) return core.info('FlClash link is up to date')
+
+            await repos.createOrUpdateFileContents({
+              ...file, sha: data.sha,
+              message: 'Update FlClash download to ' + release.tag_name,
+              content: Buffer.from(updated).toString('base64')
+            })
