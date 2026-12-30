@@ -10,7 +10,7 @@
 
 [**下载 Google Chrome（谷歌浏览器）官方中文版**][google-chrome]
 
-[7zip-windows-x64]: https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe
+[7zip-windows-x64]: https://github.com/ip7z/7zip/releases/download/26.07/7z2607-x64.exe
 [flclash-android-arm64]: https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-android-arm64.apk
 [google-chrome]: https://www.google.com/intl/zh-CN/chrome/
 
